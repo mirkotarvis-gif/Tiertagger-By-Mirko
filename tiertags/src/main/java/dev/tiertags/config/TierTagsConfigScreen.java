@@ -171,14 +171,14 @@ public class TierTagsConfigScreen extends Screen {
                 int shown = Math.min(nicks.size(), 6);
                 for (int i = 0; i < shown; i++) {
                     Map.Entry<String, String> e = nicks.get(i);
-                    int x = colX(i % 2);
-                    int y = rowY(3 + i / 2);
-                    nickRows.add(new NickRow(x, y, e.getKey(), e.getValue()));
+                    int rowX = colX(i % 2);
+                    int rowYPos = rowY(3 + i / 2);
+                    nickRows.add(new NickRow(rowX, rowYPos, e.getKey(), e.getValue()));
                     String real = e.getKey();
                     this.addRenderableWidget(Button.builder(Component.literal("x").withStyle(ChatFormatting.RED), b -> {
                         NickManager.remove(real);
                         this.rebuildWidgets();
-                    }).bounds(x + COL_W - 20, y, 20, 20)
+                    }).bounds(rowX + COL_W - 20, rowYPos, 20, 20)
                             .tooltip(Tooltip.create(Component.literal("Remove this nick"))).build());
                 }
                 hiddenNicks = nicks.size() - shown;
