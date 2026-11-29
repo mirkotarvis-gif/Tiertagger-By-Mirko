@@ -60,6 +60,8 @@ public class TierTagsConfigScreen extends Screen {
     @Nullable
     private Component nickMessage = null;
     private final PlayerTiers preview = PlayerTiers.preview();
+    /** Water setting when the screen opened, to know if chunks need redrawing. */
+    private final int waterAtOpen = TierTagsConfig.get().waterOverride();
 
     public TierTagsConfigScreen(@Nullable Screen parent) {
         super(Component.literal("TierTags Settings"));
@@ -113,6 +115,18 @@ public class TierTagsConfigScreen extends Screen {
                         .bounds(colX(1), rowY(2), COL_W, 20)
                         .tooltip(Tooltip.create(Component.literal("Forget cached tiers and download them again")))
                         .build());
+                boolean custom = cfg().waterTint == TierTagsConfig.WaterTint.CUSTOM;
+                this.addRenderableWidget(Button.builder(cycleText("Water", cfg().waterTint.label), b -> {
+                    cfg().waterTint = next(cfg().waterTint);
+                    TierTagsConfig.changed();
+                    this.rebuildWidgets(); // show or hide the color button
+                }).bounds(colX(0), rowY(3), custom ? 205 : COL_W, 20)
+                        .tooltip(Tooltip.create(Component.literal(
+                                "Biome = normal. Texture only = no biome blue, so a red water pack is bright everywhere. Custom = pick a color")))
+                        .build());
+                if (custom) {
+                    colorField(2, 3, "Color", "~~~", () -> cfg().waterColor, v -> cfg().waterColor = v, "#FF0000");
+                }
             }
             case SOURCES -> {
                 toggle(0, 0, "MCTiers", () -> cfg().mctiers, v -> cfg().mctiers = v, "mctiers.net");
@@ -331,6 +345,10 @@ public class TierTagsConfigScreen extends Screen {
     public void onClose() {
         TierTagsConfig.save();
         TierTagsConfig.changed();
+        // water colors are baked into chunk meshes, redraw them if the setting changed
+        if (this.minecraft != null && this.minecraft.levelRenderer != null && cfg().waterOverride() != waterAtOpen) {
+            this.minecraft.levelRenderer.allChanged();
+        }
         if (this.minecraft != null) this.minecraft.setScreen(this.parent);
     }
 

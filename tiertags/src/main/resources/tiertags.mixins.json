@@ -13,6 +13,8 @@
     "MixinPlayerTabOverlay",
     "MixinTextDisplayRenderer",
     "MixinChatComponent",
-    "MixinPlayerTeam"
+    "MixinPlayerTeam",
+    "MixinBiome",
+    "MixinBiomeColors"
   ]
 }

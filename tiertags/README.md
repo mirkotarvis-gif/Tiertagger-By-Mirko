@@ -17,13 +17,15 @@ Shows player tiers from **MCTiers**, **PvPTiers**, **SubTiers**, **MCPVP**, **Pv
   so `/duel ItzRealMe` duels Zyphory and `/msg ItzRealMe` messages him.
   `/tiertags nick <player> <nick>`, `/tiertags unnick <player>`, `/tiertags nicks`, or the Nicks settings page.
 - **Icon styles:** MCTiers, PvPTiers or Classic gamemode icons.
+- **Water color:** General → Water. "Texture only" removes the biome's blue tint, so a red water
+  resource pack shows bright red in every biome; "Custom" tints all water with a color you pick.
 - **`/tiers <player>`:** profile screen with a tab per tierlist. Hover a ranking for details.
 - **Settings:** in **Mod Menu** (TierTags → config button) or with **`/tiertags`**.
 
 ## Settings
 | Page | Options |
 |---|---|
-| General | Enabled, Nametags, Tab list, Server nametags, Cracked lookup, Refresh all tiers |
+| General | Enabled, Nametags, Tab list, Server nametags, Cracked lookup, Refresh all tiers, Water color |
 | Sources | Turn MCTiers / PvPTiers / SubTiers / MCPVP / PvPHQ / GoatTierList on or off |
 | Display | 1 or 2 tags, one fixed gamemode or the best, icons, region (off/left/right), brackets, bold, retired tiers, source letter (M/P/S/MP/HQ/G), tierlist logo, icon style (MCTiers / PvPTiers / Classic) |
 | Nicks | Nicks on/off, swap names in chat, send real names in commands, add/remove nicks |
