@@ -15,6 +15,7 @@
     "MixinChatComponent",
     "MixinPlayerTeam",
     "MixinBiome",
-    "MixinBiomeColors"
+    "MixinBiomeColors",
+    "MixinPlayerInfo"
   ]
 }

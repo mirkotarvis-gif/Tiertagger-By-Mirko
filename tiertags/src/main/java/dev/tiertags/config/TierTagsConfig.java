@@ -152,6 +152,8 @@ public final class TierTagsConfig {
     public boolean nickChat = true;
     /** Change nicks back to real names in commands and chat you send (/msg, /duel, ...). */
     public boolean nickCommands = true;
+    /** Nicked players use the nick's skin. */
+    public boolean nickSkins = true;
     /** Real player name -> the name to show instead. */
     public Map<String, String> nickNames = new LinkedHashMap<>();
 

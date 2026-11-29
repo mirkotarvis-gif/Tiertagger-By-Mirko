@@ -2,6 +2,7 @@ package dev.tiertags.config;
 
 import dev.tiertags.data.Modes;
 import dev.tiertags.nick.NickManager;
+import dev.tiertags.nick.NickSkins;
 import dev.tiertags.data.PlayerTiers;
 import dev.tiertags.data.TierCache;
 import net.minecraft.ChatFormatting;
@@ -111,7 +112,10 @@ public class TierTagsConfigScreen extends Screen {
                         "Adds tiers to custom nametags that servers draw with text displays");
                 toggle(0, 2, "Cracked lookup", () -> cfg().crackedLookup, v -> cfg().crackedLookup = v,
                         "On offline-mode (cracked) servers, look up the real account by name to find its tiers");
-                this.addRenderableWidget(Button.builder(Component.literal("Refresh all tiers"), b -> TierCache.clear())
+                this.addRenderableWidget(Button.builder(Component.literal("Refresh all tiers"), b -> {
+                    TierCache.clear();
+                    NickSkins.clear();
+                })
                         .bounds(colX(1), rowY(2), COL_W, 20)
                         .tooltip(Tooltip.create(Component.literal("Forget cached tiers and download them again")))
                         .build());
@@ -162,6 +166,8 @@ public class TierTagsConfigScreen extends Screen {
                         "Also swap the names in chat messages");
                 toggle(0, 1, "Send real names", () -> cfg().nickCommands, v -> cfg().nickCommands = v,
                         "Typing a nick in a command or chat sends the real name, so /msg and /duel still work");
+                toggle(1, 1, "Nick skins", () -> cfg().nickSkins, v -> cfg().nickSkins = v,
+                        "Nicked players use the skin of the name they're nicked as");
 
                 // Add a nick: [player] [nick] [Add]
                 EditBox player = new EditBox(this.font, colX(0), rowY(2), COL_W, 20, Component.literal("Player"));
@@ -330,7 +336,7 @@ public class TierTagsConfigScreen extends Screen {
             }
             Component bottom = nickMessage != null ? nickMessage
                     : hiddenNicks > 0 ? Component.literal("+" + hiddenNicks + " more, see /tiertags nicks").withStyle(ChatFormatting.GRAY)
-                    : Component.literal("Or use /tiertags nick <player> <nick>").withStyle(ChatFormatting.DARK_GRAY);
+                    : Component.literal("Or use /tnick <player> <nick>").withStyle(ChatFormatting.DARK_GRAY);
             graphics.drawCenteredString(this.font, bottom, this.width / 2, this.height - 44, WHITE);
             return; // no nametag preview on this page
         }

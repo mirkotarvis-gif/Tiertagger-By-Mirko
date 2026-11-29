@@ -13,9 +13,9 @@ Shows player tiers from **MCTiers**, **PvPTiers**, **SubTiers**, **MCPVP**, **Pv
   and the other lists work if the name belongs to a real account.
 - **Nicks (only you see them):** show a player under another name, e.g. Zyphory as ItzRealMe.
   Their nametag, tab list entry, scoreboard lines, chat messages and server nametags all show the nick,
-  with the nick's tiers. Commands and chat you send with the nick go out with the real name,
+  with the nick's tiers and the nick's skin. Commands and chat you send with the nick go out with the real name,
   so `/duel ItzRealMe` duels Zyphory and `/msg ItzRealMe` messages him.
-  `/tiertags nick <player> <nick>`, `/tiertags unnick <player>`, `/tiertags nicks`, or the Nicks settings page.
+  `/tnick <player> <nick>`, `/tunnick <player>` (or `/tiertags nick|unnick|nicks`), or the Nicks settings page.
 - **Icon styles:** MCTiers, PvPTiers or Classic gamemode icons.
 - **Water color:** General → Water. "Texture only" removes the biome's blue tint, so a red water
   resource pack shows bright red in every biome; "Custom" tints all water with a color you pick.
@@ -28,7 +28,7 @@ Shows player tiers from **MCTiers**, **PvPTiers**, **SubTiers**, **MCPVP**, **Pv
 | General | Enabled, Nametags, Tab list, Server nametags, Cracked lookup, Refresh all tiers, Water color |
 | Sources | Turn MCTiers / PvPTiers / SubTiers / MCPVP / PvPHQ / GoatTierList on or off |
 | Display | 1 or 2 tags, one fixed gamemode or the best, icons, region (off/left/right), brackets, bold, retired tiers, source letter (M/P/S/MP/HQ/G), tierlist logo, icon style (MCTiers / PvPTiers / Classic) |
-| Nicks | Nicks on/off, swap names in chat, send real names in commands, add/remove nicks |
+| Nicks | Nicks on/off, swap names in chat, send real names in commands, nick skins, add/remove nicks |
 | Tier colors | Every tier (HT/MT/LT 1-5, tier 6), retired and brackets. Click one to open the color picker: RGB sliders, hex code, 16 presets, random and default |
 | Regions | Same color picker for every region (NA, EU, SA, AS, AU, OC, ME, AF) |
 
