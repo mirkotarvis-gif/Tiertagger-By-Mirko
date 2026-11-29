@@ -52,6 +52,8 @@ public class TierTags implements ClientModInitializer {
                                 .then(argument("player", StringArgumentType.word())
                                         .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(NickManager.all().keySet(), builder))
                                         .executes(TierTags::runUnnick)))
+                        // /tiertags clearnicks
+                        .then(literal("clearnicks").executes(TierTags::runClearNicks))
                         // /tiertags nicks
                         .then(literal("nicks").executes(ctx -> {
                             var all = NickManager.all();
@@ -72,6 +74,7 @@ public class TierTags implements ClientModInitializer {
                             .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(ctx.getSource().getOnlinePlayerNames(), builder))
                             .then(argument("nick", StringArgumentType.word())
                                     .executes(TierTags::runNick))));
+            dispatcher.register(literal("tclearnicks").executes(TierTags::runClearNicks));
             dispatcher.register(literal("tunnick")
                     .then(argument("player", StringArgumentType.word())
                             .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(NickManager.all().keySet(), builder))
@@ -82,7 +85,7 @@ public class TierTags implements ClientModInitializer {
         ClientSendMessageEvents.MODIFY_COMMAND.register(command -> {
             if (!TierTagsConfig.get().nickCommands) return command;
             if (command.startsWith("tiertags") || command.startsWith("tiers ")
-                    || command.startsWith("tnick") || command.startsWith("tunnick")) return command; // our own commands
+                    || command.startsWith("tnick") || command.startsWith("tunnick") || command.startsWith("tclearnicks")) return command; // our own commands
             return NickManager.unnick(command);
         });
         ClientSendMessageEvents.MODIFY_CHAT.register(message ->
@@ -128,6 +131,13 @@ public class TierTags implements ClientModInitializer {
             return 0;
         }
         ctx.getSource().sendFeedback(raw("Removed the nick from " + real));
+        return 1;
+    }
+
+    private static int runClearNicks(CommandContext<FabricClientCommandSource> ctx) {
+        int count = NickManager.clearAll();
+        ctx.getSource().sendFeedback(raw(count == 0 ? "There were no nicks to clear"
+                : "Cleared " + count + (count == 1 ? " nick" : " nicks") + ", everyone shows their real name again"));
         return 1;
     }
 

@@ -60,6 +60,8 @@ public class TierTagsConfigScreen extends Screen {
     private int hiddenNicks = 0;
     @Nullable
     private Component nickMessage = null;
+    /** "Clear all nicks" was clicked once and is waiting for the second click. */
+    private boolean confirmClearNicks = false;
     private final PlayerTiers preview = PlayerTiers.preview();
     /** Water setting when the screen opened, to know if chunks need redrawing. */
     private final int waterAtOpen = TierTagsConfig.get().waterOverride();
@@ -86,6 +88,7 @@ public class TierTagsConfigScreen extends Screen {
         colorFields.clear();
         nickRows.clear();
         hiddenNicks = 0;
+        confirmClearNicks = false;
 
         // Page tabs
         Page[] pages = Page.values();
@@ -240,6 +243,24 @@ public class TierTagsConfigScreen extends Screen {
             }).bounds(this.width / 2 - 155, this.height - 27, 150, 20).build());
             this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> this.onClose())
                     .bounds(this.width / 2 + 5, this.height - 27, 150, 20).build());
+        } else if (page == Page.NICKS) {
+            Button clear = Button.builder(Component.literal("Clear all nicks"), b -> {
+                if (!confirmClearNicks) {
+                    confirmClearNicks = true; // first click: ask to click again
+                    b.setMessage(Component.literal("Click again to clear").withStyle(ChatFormatting.RED));
+                    return;
+                }
+                int count = NickManager.clearAll();
+                confirmClearNicks = false;
+                this.nickMessage = Component.literal(count == 0 ? "There were no nicks"
+                        : "Cleared " + count + (count == 1 ? " nick" : " nicks")).withStyle(ChatFormatting.GREEN);
+                this.rebuildWidgets();
+            }).bounds(this.width / 2 - 155, this.height - 27, 150, 20)
+                    .tooltip(Tooltip.create(Component.literal("Remove every nick (click twice)"))).build();
+            clear.active = !NickManager.all().isEmpty();
+            this.addRenderableWidget(clear);
+            this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> this.onClose())
+                    .bounds(this.width / 2 + 5, this.height - 27, 150, 20).build());
         } else {
             this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> this.onClose())
                     .bounds(this.width / 2 - 100, this.height - 27, 200, 20).build());
@@ -336,7 +357,7 @@ public class TierTagsConfigScreen extends Screen {
             }
             Component bottom = nickMessage != null ? nickMessage
                     : hiddenNicks > 0 ? Component.literal("+" + hiddenNicks + " more, see /tiertags nicks").withStyle(ChatFormatting.GRAY)
-                    : Component.literal("Or use /tnick <player> <nick>").withStyle(ChatFormatting.DARK_GRAY);
+                    : Component.literal("/tnick <player> <nick>  /tunnick <player>  /tclearnicks").withStyle(ChatFormatting.DARK_GRAY);
             graphics.drawCenteredString(this.font, bottom, this.width / 2, this.height - 44, WHITE);
             return; // no nametag preview on this page
         }

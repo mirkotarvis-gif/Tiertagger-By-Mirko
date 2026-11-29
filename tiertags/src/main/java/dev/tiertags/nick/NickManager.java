@@ -156,6 +156,18 @@ public final class NickManager {
         return removed;
     }
 
+    /** Removes every nick. Returns how many there were. */
+    public static int clearAll() {
+        Map<String, String> nicks = TierTagsConfig.get().nickNames;
+        int count = nicks.size();
+        if (count > 0) {
+            nicks.clear();
+            TierTagsConfig.changed();
+            TierTagsConfig.save();
+        }
+        return count;
+    }
+
     /** Real name -> nick, in the order they were added. */
     public static Map<String, String> all() {
         return new LinkedHashMap<>(TierTagsConfig.get().nickNames);

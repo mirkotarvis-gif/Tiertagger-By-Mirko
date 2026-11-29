@@ -15,7 +15,7 @@ Shows player tiers from **MCTiers**, **PvPTiers**, **SubTiers**, **MCPVP**, **Pv
   Their nametag, tab list entry, scoreboard lines, chat messages and server nametags all show the nick,
   with the nick's tiers and the nick's skin. Commands and chat you send with the nick go out with the real name,
   so `/duel ItzRealMe` duels Zyphory and `/msg ItzRealMe` messages him.
-  `/tnick <player> <nick>`, `/tunnick <player>` (or `/tiertags nick|unnick|nicks`), or the Nicks settings page.
+  `/tnick <player> <nick>`, `/tunnick <player>`, `/tclearnicks` (or `/tiertags nick|unnick|nicks|clearnicks`), or the Nicks settings page.
 - **Icon styles:** MCTiers, PvPTiers or Classic gamemode icons.
 - **Water color:** General → Water. "Texture only" removes the biome's blue tint, so a red water
   resource pack shows bright red in every biome; "Custom" tints all water with a color you pick.
