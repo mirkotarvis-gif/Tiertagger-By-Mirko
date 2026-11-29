@@ -1,5 +1,6 @@
 package dev.tiertags.data;
 
+import dev.tiertags.config.TierTagsConfig;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -79,9 +80,35 @@ public final class Modes {
         return new Mode(pretty, '•', 0xFFFFFF);
     }
 
+    /**
+     * Which picture each gamemode uses in the PvPTiers and Classic icon styles
+     * (index into their glyph range, see assets/minecraft/font/default.json).
+     * Order: sword, axe, mace, uhc, pot, neth_pot, smp, crystal.
+     */
+    private static final Map<String, Integer> STYLE_INDEX = Map.ofEntries(
+            Map.entry("sword", 0),
+            Map.entry("axe", 1),
+            Map.entry("mace", 2), Map.entry("spear", 2), Map.entry("spearmace", 2),
+            Map.entry("uhc", 3),
+            Map.entry("pot", 4), Map.entry("diapot", 4),
+            Map.entry("neth_pot", 5), Map.entry("nethop", 5), Map.entry("late_game", 5),
+            Map.entry("smp", 6), Map.entry("dia_smp", 6),
+            Map.entry("vanilla", 7), Map.entry("crystal", 7), Map.entry("end_game", 7), Map.entry("shield", 7)
+    );
+
+    /** The glyph for a gamemode in the chosen icon style. Gamemodes a style has no picture for use the MCTiers one. */
+    public static char glyph(String id) {
+        TierTagsConfig.IconStyle style = TierTagsConfig.get().iconStyle;
+        if (style != null && style.base != 0) {
+            Integer i = STYLE_INDEX.get(normalize(id));
+            if (i != null) return (char) (style.base + i);
+        }
+        return get(id).icon();
+    }
+
     /** The icon as a component. Kept white so the bitmap isn't tinted. */
     public static MutableComponent icon(String id) {
-        return Component.literal(String.valueOf(get(id).icon())).withStyle(ChatFormatting.WHITE);
+        return Component.literal(String.valueOf(glyph(id))).withStyle(ChatFormatting.WHITE);
     }
 
     private Modes() {

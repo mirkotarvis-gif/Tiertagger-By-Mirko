@@ -11,6 +11,8 @@
   },
   "client": [
     "MixinPlayerTabOverlay",
-    "MixinTextDisplayRenderer"
+    "MixinTextDisplayRenderer",
+    "MixinChatComponent",
+    "MixinPlayerTeam"
   ]
 }

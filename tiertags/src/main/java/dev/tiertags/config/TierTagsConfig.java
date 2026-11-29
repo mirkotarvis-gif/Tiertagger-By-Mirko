@@ -25,6 +25,19 @@ public final class TierTagsConfig {
         }
     }
 
+    /** Which set of gamemode pictures to use. */
+    public enum IconStyle {
+        MCTIERS("MCTiers", 0), PVPTIERS("PvPTiers", 0xEB00), CLASSIC("Classic", 0xEC00);
+        public final String label;
+        /** First glyph of this style's icons, 0 = the default MCTiers icons. */
+        public final int base;
+
+        IconStyle(String label, int base) {
+            this.label = label;
+            this.base = base;
+        }
+    }
+
     public enum Brackets {
         NONE("None", "", ""), SQUARE("[ ]", "[", "]"), ROUND("( )", "(", ")"), ANGLE("< >", "<", ">"), PIPE("| |", "|", "|");
         public final String label, open, close;
@@ -96,12 +109,24 @@ public final class TierTagsConfig {
     /** "" = best gamemode, otherwise only show this gamemode id. */
     public String mode = "";
     public boolean icons = true;
+    public IconStyle iconStyle = IconStyle.MCTIERS;
     public RegionPos region = RegionPos.RIGHT;
     public Brackets brackets = Brackets.NONE;
     public boolean bold = false;
     public boolean showRetired = true;
     /** Prefix tiers with a short source letter, e.g. "M" for MCTiers. */
     public boolean sourceLetter = false;
+    /** Show the logo of the tierlist the tier came from, next to the tier. */
+    public boolean listLogo = false;
+
+    // ---- Nicks ----
+    public boolean nicks = true;
+    /** Swap names in chat messages too. */
+    public boolean nickChat = true;
+    /** Change nicks back to real names in commands and chat you send (/msg, /duel, ...). */
+    public boolean nickCommands = true;
+    /** Real player name -> the name to show instead. */
+    public Map<String, String> nickNames = new LinkedHashMap<>();
 
     // ---- Colors ----
     public Map<String, String> tierColors = new LinkedHashMap<>(DEFAULT_TIER_COLORS);
@@ -167,8 +192,10 @@ public final class TierTagsConfig {
         DEFAULT_TIER_COLORS.forEach(tierColors::putIfAbsent);
         DEFAULT_REGION_COLORS.forEach(regionColors::putIfAbsent);
         if (mode == null) mode = "";
+        if (nickNames == null) nickNames = new LinkedHashMap<>();
         if (region == null) region = RegionPos.RIGHT;
         if (brackets == null) brackets = Brackets.NONE;
+        if (iconStyle == null) iconStyle = IconStyle.MCTIERS;
         if (bracketColor == null || parseColor(bracketColor) < 0) bracketColor = "#AAAAAA";
         if (tagCount < 1 || tagCount > 2) tagCount = 2;
     }

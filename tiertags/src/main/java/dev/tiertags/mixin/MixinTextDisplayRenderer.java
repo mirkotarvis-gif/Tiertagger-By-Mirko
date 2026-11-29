@@ -2,6 +2,7 @@ package dev.tiertags.mixin;
 
 import dev.tiertags.config.TierTagsConfig;
 import dev.tiertags.data.TierCache;
+import dev.tiertags.nick.NickManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.DisplayRenderer;
 import net.minecraft.client.renderer.entity.state.TextDisplayEntityRenderState;
@@ -30,7 +31,8 @@ public abstract class MixinTextDisplayRenderer {
             at = @At("RETURN"), require = 0)
     private void tiertags$addTiers(Display.TextDisplay entity, TextDisplayEntityRenderState state, float partialTick, CallbackInfo ci) {
         TierTagsConfig cfg = TierTagsConfig.get();
-        if (!cfg.enabled || !cfg.serverNametags) return;
+        boolean tiers = cfg.enabled && cfg.serverNametags;
+        if (!tiers && !NickManager.active()) return;
         if (state.cachedInfo == null) return;
         if (!(entity.getVehicle() instanceof Player player)) return;
 
@@ -41,8 +43,9 @@ public abstract class MixinTextDisplayRenderer {
             Component text = tiertags$toComponent(line.contents());
             if (!text.getString().contains(name)) continue;
 
-            Component decorated = TierCache.decorate(player.getUUID(), name, text);
-            if (decorated == text) return; // nothing to add
+            Component named = NickManager.apply(text);
+            Component decorated = tiers ? TierCache.decorate(player.getUUID(), name, named) : named;
+            if (decorated == text) return; // nothing to change
 
             List<Display.TextDisplay.CachedLine> newLines = new ArrayList<>(lines);
             newLines.set(i, new Display.TextDisplay.CachedLine(decorated.getVisualOrderText(), Minecraft.getInstance().font.width(decorated)));
