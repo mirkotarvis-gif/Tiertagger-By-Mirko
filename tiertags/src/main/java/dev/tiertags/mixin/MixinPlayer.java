@@ -3,6 +3,7 @@ package dev.tiertags.mixin;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import dev.tiertags.config.TierTagsConfig;
 import dev.tiertags.data.TierCache;
+import dev.tiertags.nick.NickManager;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
@@ -16,7 +17,8 @@ public abstract class MixinPlayer {
     private Component tiertags$decorateName(Component original) {
         // Only client-side players: in singleplayer the integrated server calls this too (chat, death messages)
         if (!((Object) this instanceof AbstractClientPlayer player)) return original;
-        if (!TierTagsConfig.get().nametags) return original;
-        return TierCache.decorate(player.getUUID(), player.getScoreboardName(), original);
+        Component named = NickManager.apply(original);
+        if (!TierTagsConfig.get().nametags) return named;
+        return TierCache.decorate(player.getUUID(), player.getScoreboardName(), named);
     }
 }

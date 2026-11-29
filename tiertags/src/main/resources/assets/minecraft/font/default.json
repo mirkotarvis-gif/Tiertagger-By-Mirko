@@ -233,6 +233,150 @@
       "chars": [
         "\uea25"
       ]
+    },
+    {
+      "type": "bitmap",
+      "file": "tiertags:icons_pvptiers/sword.png",
+      "ascent": 8,
+      "height": 8,
+      "chars": [
+        "\ueb00"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "tiertags:icons_pvptiers/axe.png",
+      "ascent": 8,
+      "height": 8,
+      "chars": [
+        "\ueb01"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "tiertags:icons_pvptiers/mace.png",
+      "ascent": 8,
+      "height": 8,
+      "chars": [
+        "\ueb02"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "tiertags:icons_pvptiers/uhc.png",
+      "ascent": 8,
+      "height": 8,
+      "chars": [
+        "\ueb03"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "tiertags:icons_pvptiers/pot.png",
+      "ascent": 8,
+      "height": 8,
+      "chars": [
+        "\ueb04"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "tiertags:icons_pvptiers/neth_pot.png",
+      "ascent": 8,
+      "height": 8,
+      "chars": [
+        "\ueb05"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "tiertags:icons_pvptiers/smp.png",
+      "ascent": 8,
+      "height": 8,
+      "chars": [
+        "\ueb06"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "tiertags:icons_pvptiers/crystal.png",
+      "ascent": 8,
+      "height": 8,
+      "chars": [
+        "\ueb07"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "tiertags:icons_classic/sword.png",
+      "ascent": 8,
+      "height": 8,
+      "chars": [
+        "\uec00"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "tiertags:icons_classic/axe.png",
+      "ascent": 8,
+      "height": 8,
+      "chars": [
+        "\uec01"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "tiertags:icons_classic/mace.png",
+      "ascent": 8,
+      "height": 8,
+      "chars": [
+        "\uec02"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "tiertags:icons_classic/uhc.png",
+      "ascent": 8,
+      "height": 8,
+      "chars": [
+        "\uec03"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "tiertags:icons_classic/pot.png",
+      "ascent": 8,
+      "height": 8,
+      "chars": [
+        "\uec04"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "tiertags:icons_classic/neth_pot.png",
+      "ascent": 8,
+      "height": 8,
+      "chars": [
+        "\uec05"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "tiertags:icons_classic/smp.png",
+      "ascent": 8,
+      "height": 8,
+      "chars": [
+        "\uec06"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "tiertags:icons_classic/crystal.png",
+      "ascent": 8,
+      "height": 8,
+      "chars": [
+        "\uec07"
+      ]
     }
   ]
 }

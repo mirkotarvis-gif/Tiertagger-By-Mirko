@@ -1,13 +1,16 @@
 package dev.tiertags.config;
 
 import dev.tiertags.data.Modes;
+import dev.tiertags.nick.NickManager;
 import dev.tiertags.data.PlayerTiers;
 import dev.tiertags.data.TierCache;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -17,6 +20,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -24,7 +28,7 @@ import java.util.function.Supplier;
 /** Settings screen, opened from Mod Menu or with /tiertags. Plain vanilla widgets, no extra library needed. */
 public class TierTagsConfigScreen extends Screen {
     private enum Page {
-        GENERAL("General"), SOURCES("Sources"), DISPLAY("Display"), TIER_COLORS("Tier colors"), REGION_COLORS("Regions");
+        GENERAL("General"), SOURCES("Sources"), DISPLAY("Display"), NICKS("Nicks"), TIER_COLORS("Tier colors"), REGION_COLORS("Regions");
         final String title;
 
         Page(String title) {
@@ -47,6 +51,14 @@ public class TierTagsConfigScreen extends Screen {
     private final Screen parent;
     private Page page = lastPage;
     private final List<ColorField> colorFields = new ArrayList<>();
+
+    private record NickRow(int x, int y, String real, String nick) {
+    }
+
+    private final List<NickRow> nickRows = new ArrayList<>();
+    private int hiddenNicks = 0;
+    @Nullable
+    private Component nickMessage = null;
     private final PlayerTiers preview = PlayerTiers.preview();
 
     public TierTagsConfigScreen(@Nullable Screen parent) {
@@ -69,6 +81,8 @@ public class TierTagsConfigScreen extends Screen {
     @Override
     protected void init() {
         colorFields.clear();
+        nickRows.clear();
+        hiddenNicks = 0;
 
         // Page tabs
         Page[] pages = Page.values();
@@ -124,6 +138,50 @@ public class TierTagsConfigScreen extends Screen {
                         "Prefix tiers with the list they came from: M, P, S, G, MP or HQ");
                 toggle(0, 4, "Tierlist logo", () -> cfg().listLogo, v -> cfg().listLogo = v,
                         "Show the logo of the tierlist each tier came from");
+                cycle(1, 4, "Icon style", () -> cfg().iconStyle.label, () -> cfg().iconStyle = next(cfg().iconStyle),
+                        "Which gamemode icons to use: MCTiers, PvPTiers or Classic");
+            }
+            case NICKS -> {
+                toggle(0, 0, "Nicks", () -> cfg().nicks, v -> cfg().nicks = v,
+                        "Show players under another name, with that name's tiers. Only you see it");
+                toggle(1, 0, "Nicks in chat", () -> cfg().nickChat, v -> cfg().nickChat = v,
+                        "Also swap the names in chat messages");
+                toggle(0, 1, "Send real names", () -> cfg().nickCommands, v -> cfg().nickCommands = v,
+                        "Typing a nick in a command or chat sends the real name, so /msg and /duel still work");
+
+                // Add a nick: [player] [nick] [Add]
+                EditBox player = new EditBox(this.font, colX(0), rowY(2), COL_W, 20, Component.literal("Player"));
+                player.setMaxLength(16);
+                player.setHint(Component.literal("Real name").withStyle(ChatFormatting.DARK_GRAY));
+                EditBox nick = new EditBox(this.font, colX(1), rowY(2), COL_W - 44, 20, Component.literal("Nick"));
+                nick.setMaxLength(16);
+                nick.setHint(Component.literal("Show as").withStyle(ChatFormatting.DARK_GRAY));
+                this.addRenderableWidget(player);
+                this.addRenderableWidget(nick);
+                this.addRenderableWidget(Button.builder(Component.literal("Add"), b -> {
+                    String error = NickManager.set(player.getValue().trim(), nick.getValue().trim());
+                    this.nickMessage = error == null
+                            ? Component.literal("Added").withStyle(ChatFormatting.GREEN)
+                            : Component.literal(error).withStyle(ChatFormatting.RED);
+                    this.rebuildWidgets();
+                }).bounds(colX(1) + COL_W - 40, rowY(2), 40, 20).build());
+
+                // Current nicks, two columns, each with a remove button
+                List<Map.Entry<String, String>> nicks = new ArrayList<>(NickManager.all().entrySet());
+                int shown = Math.min(nicks.size(), 6);
+                for (int i = 0; i < shown; i++) {
+                    Map.Entry<String, String> e = nicks.get(i);
+                    int x = colX(i % 2);
+                    int y = rowY(3 + i / 2);
+                    nickRows.add(new NickRow(x, y, e.getKey(), e.getValue()));
+                    String real = e.getKey();
+                    this.addRenderableWidget(Button.builder(Component.literal("x").withStyle(ChatFormatting.RED), b -> {
+                        NickManager.remove(real);
+                        this.rebuildWidgets();
+                    }).bounds(x + COL_W - 20, y, 20, 20)
+                            .tooltip(Tooltip.create(Component.literal("Remove this nick"))).build());
+                }
+                hiddenNicks = nicks.size() - shown;
             }
             case TIER_COLORS -> {
                 String[] keys = TierTagsConfig.TIER_KEYS;
@@ -240,6 +298,27 @@ public class TierTagsConfigScreen extends Screen {
             int sy = f.y() + 4;
             graphics.fill(sx - 1, sy - 1, sx + 13, sy + 13, 0xFF000000);
             graphics.fill(sx, sy, sx + 12, sy + 12, 0xFF000000 | Math.max(0, color));
+        }
+
+        if (page == Page.NICKS) {
+            for (NickRow r : nickRows) {
+                Component line = Component.literal(r.real()).withStyle(ChatFormatting.GRAY)
+                        .append(Component.literal(" > ").withStyle(ChatFormatting.DARK_GRAY))
+                        .append(Component.literal(r.nick()).withStyle(ChatFormatting.WHITE))
+                        .withStyle(st -> st.withInsertion(NickManager.RAW));
+                // keep clear of the remove button
+                graphics.drawString(this.font, Language.getInstance().getVisualOrder(this.font.substrByWidth(line, COL_W - 26)),
+                        r.x() + 2, r.y() + 6, WHITE);
+            }
+            if (nickRows.isEmpty()) {
+                graphics.drawString(this.font, Component.literal("No nicks yet. Type a player and a nick, then Add.").withStyle(ChatFormatting.GRAY),
+                        colX(0), rowY(3) + 6, WHITE);
+            }
+            Component bottom = nickMessage != null ? nickMessage
+                    : hiddenNicks > 0 ? Component.literal("+" + hiddenNicks + " more, see /tiertags nicks").withStyle(ChatFormatting.GRAY)
+                    : Component.literal("Or use /tiertags nick <player> <nick>").withStyle(ChatFormatting.DARK_GRAY);
+            graphics.drawCenteredString(this.font, bottom, this.width / 2, this.height - 44, WHITE);
+            return; // no nametag preview on this page
         }
 
         // Live preview of a nametag with the current settings

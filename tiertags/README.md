@@ -11,6 +11,12 @@ Shows player tiers from **MCTiers**, **PvPTiers**, **SubTiers**, **MCPVP**, **Pv
 - **Server nametags:** servers that draw their own nametags with text displays get the tags too.
 - **Cracked / offline-mode servers:** players are looked up by name, so GoatTierList always works
   and the other lists work if the name belongs to a real account.
+- **Nicks (only you see them):** show a player under another name, e.g. Zyphory as ItzRealMe.
+  Their nametag, tab list entry, scoreboard lines, chat messages and server nametags all show the nick,
+  with the nick's tiers. Commands and chat you send with the nick go out with the real name,
+  so `/duel ItzRealMe` duels Zyphory and `/msg ItzRealMe` messages him.
+  `/tiertags nick <player> <nick>`, `/tiertags unnick <player>`, `/tiertags nicks`, or the Nicks settings page.
+- **Icon styles:** MCTiers, PvPTiers or Classic gamemode icons.
 - **`/tiers <player>`:** profile screen with a tab per tierlist. Hover a ranking for details.
 - **Settings:** in **Mod Menu** (TierTags → config button) or with **`/tiertags`**.
 
@@ -19,7 +25,8 @@ Shows player tiers from **MCTiers**, **PvPTiers**, **SubTiers**, **MCPVP**, **Pv
 |---|---|
 | General | Enabled, Nametags, Tab list, Server nametags, Cracked lookup, Refresh all tiers |
 | Sources | Turn MCTiers / PvPTiers / SubTiers / MCPVP / PvPHQ / GoatTierList on or off |
-| Display | 1 or 2 tags, one fixed gamemode or the best, icons, region (off/left/right), brackets, bold, retired tiers, source letter (M/P/S/MP/HQ/G), tierlist logo |
+| Display | 1 or 2 tags, one fixed gamemode or the best, icons, region (off/left/right), brackets, bold, retired tiers, source letter (M/P/S/MP/HQ/G), tierlist logo, icon style (MCTiers / PvPTiers / Classic) |
+| Nicks | Nicks on/off, swap names in chat, send real names in commands, add/remove nicks |
 | Tier colors | Every tier (HT/MT/LT 1-5, tier 6), retired and brackets. Click one to open the color picker: RGB sliders, hex code, 16 presets, random and default |
 | Regions | Same color picker for every region (NA, EU, SA, AS, AU, OC, ME, AF) |
 
@@ -31,7 +38,7 @@ Requires Fabric Loader 0.17+, **Fabric API**, and Java 21. **Mod Menu** is optio
 Drop the jar and Fabric API into `.minecraft/mods`.
 
 ## Build
-Push to GitHub: the included workflow builds it, download the jar from the run's **Artifacts** (Actions tab).
+Push to GitHub: the included workflow builds it and publishes the jar on the **Releases** page.
 Or locally with JDK 21: `./gradlew build` (jar in `build/libs/`).
 
 ## APIs used
@@ -47,5 +54,7 @@ Results are cached for 15 minutes; failed requests retry after 1 minute.
 
 ## Credits
 Tierlist logos are the sites' own icons, used to show where a tier comes from.
+The PvPTiers and Classic gamemode icons (`textures/icons_pvptiers`, `textures/icons_classic`) are from
+[PvPTiers/Tiers](https://github.com/PvPTiers/Tiers), licensed under GPL-3.0 (see NOTICE).
 Gamemode icons are from [TierTagger](https://github.com/mctiers-dev/TierTagger)
 (MPL-2.0, (c) MCTiers). Not affiliated with any of the tierlists.

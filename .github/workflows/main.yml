@@ -1,6 +1,9 @@
 name: Build mod
 on: [push, workflow_dispatch]
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -19,7 +22,23 @@ jobs:
           ./gradlew build
           mkdir -p "$GITHUB_WORKSPACE/out"
           cp build/libs/*.jar "$GITHUB_WORKSPACE/out/"
+          # the plain jar is the mod; drop the -sources jar from the release
+          rm -f "$GITHUB_WORKSPACE"/out/*-sources.jar
+          echo "VERSION=$(grep '^mod_version=' gradle.properties | cut -d= -f2)" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@v4
         with:
           name: TierTags
           path: out/*.jar
+      # Every build also becomes a release, so there's a direct .jar download link (no login, no zip)
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: TierTags ${{ env.VERSION }} (build ${{ github.run_number }}, ${{ github.ref_name }})
+          body: |
+            Fabric mod for Minecraft 1.21.11. Needs Fabric API; Mod Menu optional.
+            Download the .jar below and put it in `.minecraft/mods`.
+          target_commitish: ${{ github.sha }}
+          prerelease: ${{ github.ref_name != 'main' }}
+          make_latest: ${{ github.ref_name == 'main' }}
+          files: out/*.jar

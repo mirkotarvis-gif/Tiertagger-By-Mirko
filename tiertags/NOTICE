@@ -1,0 +1,14 @@
+TierTags includes third-party assets:
+
+- Gamemode icons in src/main/resources/assets/tiertags/textures/icons/
+  from TierTagger (https://github.com/mctiers-dev/TierTagger), (c) MCTiers, MPL-2.0.
+
+- Gamemode icons in src/main/resources/assets/tiertags/textures/icons_pvptiers/
+  and src/main/resources/assets/tiertags/textures/icons_classic/
+  from PvPTiers/Tiers (https://github.com/PvPTiers/Tiers), GPL-3.0
+  (https://www.gnu.org/licenses/gpl-3.0.html). Resized to 32x32.
+  Because these are GPL-3.0, a jar that includes them is distributed under GPL-3.0 terms;
+  the source for every build is this repository.
+
+- Tierlist logos in src/main/resources/assets/tiertags/textures/logos/
+  are the sites' own icons, used only to show where a tier comes from.
