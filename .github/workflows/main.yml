@@ -12,7 +12,7 @@ jobs:
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: 21
+          java-version: 25
       - name: Build
         run: |
           DIR=$(dirname "$(find . -maxdepth 3 -name gradlew | head -n 1)")
@@ -25,6 +25,31 @@ jobs:
           # the plain jar is the mod; drop the -sources jar from the release
           rm -f "$GITHUB_WORKSPACE"/out/*-sources.jar
           echo "VERSION=$(grep '^mod_version=' gradle.properties | cut -d= -f2)" >> "$GITHUB_ENV"
+      # TEMPORARY (26.2 port): print the game's method signatures so the code can be matched to them
+      - name: Dump 26.2 API signatures
+        if: always()
+        continue-on-error: true
+        run: |
+          MC=$(find ~/.gradle "$GITHUB_WORKSPACE" -name "minecraft-*26.2*.jar" ! -name "*sources*" 2>/dev/null | head -n 1)
+          FAPI=$(find ~/.gradle -name "fabric-*.jar" ! -name "*sources*" 2>/dev/null | tr '\n' ':')
+          echo "MC jar: $MC"
+          for c in net.minecraft.client.gui.GuiGraphicsExtractor net.minecraft.client.gui.screens.Screen \
+                   net.minecraft.client.gui.components.AbstractSliderButton net.minecraft.client.gui.components.EditBox \
+                   'net.minecraft.client.gui.components.Button$Builder' net.minecraft.client.gui.components.Tooltip \
+                   net.minecraft.client.gui.components.ChatComponent net.minecraft.client.gui.components.PlayerTabOverlay \
+                   net.minecraft.world.scores.PlayerTeam net.minecraft.client.renderer.BiomeColors net.minecraft.world.level.biome.Biome \
+                   'net.minecraft.client.renderer.entity.DisplayRenderer$TextDisplayRenderer' \
+                   net.minecraft.client.renderer.entity.state.TextDisplayEntityRenderState \
+                   'net.minecraft.world.entity.Display$TextDisplay$CachedInfo' 'net.minecraft.world.entity.Display$TextDisplay$CachedLine' \
+                   net.minecraft.client.multiplayer.PlayerInfo net.minecraft.client.player.AbstractClientPlayer \
+                   net.minecraft.world.entity.player.Player net.minecraft.client.Minecraft net.minecraft.client.gui.Font \
+                   net.minecraft.client.renderer.LevelRenderer net.minecraft.network.chat.MutableComponent net.minecraft.network.chat.Style \
+                   net.minecraft.client.GuiMessageTag net.minecraft.client.gui.components.AbstractWidget; do
+            echo "===== $c"; javap -p -cp "$MC:$FAPI" "$c" 2>&1 | grep -v -E "^\s+private static final|lambda\$" | head -150
+          done
+          for c in net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource; do
+            echo "===== $c"; javap -cp "$MC:$FAPI" "$c" 2>&1 | head -40
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: TierTags
