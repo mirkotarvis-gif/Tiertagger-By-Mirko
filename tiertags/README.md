@@ -1,4 +1,4 @@
-# TierTags (Fabric, Minecraft 1.21.11)
+# TierTags (Fabric, Minecraft 26.2)
 
 Shows player tiers from **MCTiers**, **PvPTiers**, **SubTiers**, **MCPVP**, **PvPHQ** and **GoatTierList**.
 
@@ -36,12 +36,13 @@ A live preview at the bottom of the screen shows how a nametag will look. Settin
 `config/tiertags.json`.
 
 ## Install
-Requires Fabric Loader 0.17+, **Fabric API**, and Java 21. **Mod Menu** is optional (17.x for 1.21.11).
+Requires Fabric Loader 0.19.3+, **Fabric API**, and Java 25. **Mod Menu** is optional (20.x for 26.2).
+The 1.21.11 version is on the `nicks-and-icon-styles` branch.
 Drop the jar and Fabric API into `.minecraft/mods`.
 
 ## Build
 Push to GitHub: the included workflow builds it and publishes the jar on the **Releases** page.
-Or locally with JDK 21: `./gradlew build` (jar in `build/libs/`).
+Or locally with JDK 25: `./gradlew build` (jar in `build/libs/`).
 
 ## APIs used
 - `https://mctiers.net/api/v2/profile/<uuid>`
