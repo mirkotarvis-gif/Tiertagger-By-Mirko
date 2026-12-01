@@ -12,7 +12,7 @@ import dev.tiertags.data.TierColors;
 import dev.tiertags.data.TierList;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.PlayerSkinWidget;
 import net.minecraft.client.gui.components.StringWidget;
@@ -111,7 +111,7 @@ public class TiersScreen extends Screen {
             tabsX += tabWidth + gap;
         }
 
-        this.addRenderableWidget(Button.builder(Component.literal("Settings"), b -> this.minecraft.setScreen(new TierTagsConfigScreen(this)))
+        this.addRenderableWidget(Button.builder(Component.literal("Settings"), b -> this.minecraft.gui.setScreen(new TierTagsConfigScreen(this)))
                 .bounds(this.width / 2 - 155, this.height - 27, 150, 20)
                 .build());
         this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> this.onClose())
@@ -158,44 +158,44 @@ public class TiersScreen extends Screen {
     }
 
     @Override
-    public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        super.render(graphics, mouseX, mouseY, delta);
+    public void extractRenderState(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        super.extractRenderState(graphics, mouseX, mouseY, delta);
 
-        graphics.drawCenteredString(this.font, this.playerName + "'s profile", this.width / 2, 12, WHITE);
+        graphics.centeredText(this.font, this.playerName + "'s profile", this.width / 2, 12, WHITE);
 
         int x = this.width / 2 + 5;
         int midY = Math.max(TOP, this.height / 2 - 5);
 
         if (this.lookupError != null) {
-            graphics.drawString(this.font, Component.literal(this.lookupError).withStyle(ChatFormatting.RED), x, midY, WHITE);
+            graphics.text(this.font, Component.literal(this.lookupError).withStyle(ChatFormatting.RED), x, midY, WHITE);
             return;
         }
 
         UUID id = this.uuid;
         if (id == null) {
-            graphics.drawString(this.font, "Looking up player...", x, midY, GRAY);
+            graphics.text(this.font, "Looking up player...", x, midY, GRAY);
             return;
         }
 
         if (!this.tab.enabled()) {
-            graphics.drawString(this.font, this.tab.displayName() + " is turned off in Settings", x, midY, GRAY);
+            graphics.text(this.font, this.tab.displayName() + " is turned off in Settings", x, midY, GRAY);
             return;
         }
 
         PlayerTiers.Result result = TierCache.get(id, this.playerName).get(this.tab);
         switch (result.status()) {
-            case LOADING -> graphics.drawString(this.font, "Loading " + this.tab.displayName() + "...", x, midY, GRAY);
-            case NOT_FOUND -> graphics.drawString(this.font, "Not ranked on " + this.tab.displayName(), x, midY, GRAY);
-            case ERROR -> graphics.drawString(this.font,
+            case LOADING -> graphics.text(this.font, "Loading " + this.tab.displayName() + "...", x, midY, GRAY);
+            case NOT_FOUND -> graphics.text(this.font, "Not ranked on " + this.tab.displayName(), x, midY, GRAY);
+            case ERROR -> graphics.text(this.font,
                     Component.literal("Couldn't reach " + this.tab.displayName() + ", retrying soon").withStyle(ChatFormatting.RED), x, midY, WHITE);
             case FOUND -> {
                 Profile profile = result.profile();
                 if (profile == null) return;
                 int y = contentY(profile);
-                graphics.drawString(this.font, regionText(profile), x, y, WHITE);
-                graphics.drawString(this.font, pointsText(profile), x, y + 15, WHITE);
-                graphics.drawString(this.font, rankText(profile), x, y + 30, WHITE);
-                graphics.drawString(this.font, profile.rankings().isEmpty() ? "Rankings: none" : "Rankings:", x, y + 45, WHITE);
+                graphics.text(this.font, regionText(profile), x, y, WHITE);
+                graphics.text(this.font, pointsText(profile), x, y + 15, WHITE);
+                graphics.text(this.font, rankText(profile), x, y + 30, WHITE);
+                graphics.text(this.font, profile.rankings().isEmpty() ? "Rankings: none" : "Rankings:", x, y + 45, WHITE);
             }
         }
     }

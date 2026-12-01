@@ -6,7 +6,7 @@ import dev.tiertags.nick.NickSkins;
 import dev.tiertags.data.PlayerTiers;
 import dev.tiertags.data.TierCache;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
@@ -295,7 +295,7 @@ public class TierTagsConfigScreen extends Screen {
         int y = rowY(row);
         this.addRenderableWidget(Button.builder(Component.literal(label), b -> {
             if (this.minecraft != null) {
-                this.minecraft.setScreen(new ColorPickerScreen(this, label, sample, get, set, defaultHex));
+                this.minecraft.gui.setScreen(new ColorPickerScreen(this, label, sample, get, set, defaultHex));
             }
         }).bounds(x, y, 100, 20).tooltip(Tooltip.create(Component.literal("Click to change"))).build());
         colorFields.add(new ColorField(x, y, label, get));
@@ -329,9 +329,9 @@ public class TierTagsConfigScreen extends Screen {
     // ---- rendering ----
 
     @Override
-    public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        super.render(graphics, mouseX, mouseY, delta);
-        graphics.drawCenteredString(this.font, this.title, this.width / 2, 12, WHITE);
+    public void extractRenderState(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        super.extractRenderState(graphics, mouseX, mouseY, delta);
+        graphics.centeredText(this.font, this.title, this.width / 2, 12, WHITE);
 
         for (ColorField f : colorFields) {
             int color = TierTagsConfig.parseColor(f.value().get());
@@ -348,24 +348,24 @@ public class TierTagsConfigScreen extends Screen {
                         .append(Component.literal(r.nick()).withStyle(ChatFormatting.WHITE))
                         .withStyle(st -> st.withInsertion(NickManager.RAW));
                 // keep clear of the remove button
-                graphics.drawString(this.font, Language.getInstance().getVisualOrder(this.font.substrByWidth(line, COL_W - 26)),
+                graphics.text(this.font, Language.getInstance().getVisualOrder(this.font.substrByWidth(line, COL_W - 26)),
                         r.x() + 2, r.y() + 6, WHITE);
             }
             if (nickRows.isEmpty()) {
-                graphics.drawString(this.font, Component.literal("No nicks yet. Type a player and a nick, then Add.").withStyle(ChatFormatting.GRAY),
+                graphics.text(this.font, Component.literal("No nicks yet. Type a player and a nick, then Add.").withStyle(ChatFormatting.GRAY),
                         colX(0), rowY(3) + 6, WHITE);
             }
             Component bottom = nickMessage != null ? nickMessage
                     : hiddenNicks > 0 ? Component.literal("+" + hiddenNicks + " more, see /tiertags nicks").withStyle(ChatFormatting.GRAY)
                     : Component.literal("/tnick <player> <nick>  /tunnick <player>  /tclearnicks").withStyle(ChatFormatting.DARK_GRAY);
-            graphics.drawCenteredString(this.font, bottom, this.width / 2, this.height - 44, WHITE);
+            graphics.centeredText(this.font, bottom, this.width / 2, this.height - 44, WHITE);
             return; // no nametag preview on this page
         }
 
         // Live preview of a nametag with the current settings
         MutableComponent name = Component.literal("Steve").withStyle(ChatFormatting.WHITE);
         Component sample = Component.literal("Preview: ").withStyle(ChatFormatting.GRAY).append(this.preview.decorate(name));
-        graphics.drawCenteredString(this.font, sample, this.width / 2, this.height - 44, WHITE);
+        graphics.centeredText(this.font, sample, this.width / 2, this.height - 44, WHITE);
     }
 
     @Override
@@ -374,9 +374,12 @@ public class TierTagsConfigScreen extends Screen {
         TierTagsConfig.changed();
         // water colors are baked into chunk meshes, redraw them if the setting changed
         if (this.minecraft != null && this.minecraft.levelRenderer != null && cfg().waterOverride() != waterAtOpen) {
-            this.minecraft.levelRenderer.allChanged();
+            if (this.minecraft.level != null) {
+                this.minecraft.levelRenderer.invalidateCompiledGeometry(this.minecraft.level, this.minecraft.options,
+                        this.minecraft.gameRenderer.mainCamera(), this.minecraft.getBlockColors());
+            }
         }
-        if (this.minecraft != null) this.minecraft.setScreen(this.parent);
+        if (this.minecraft != null) this.minecraft.gui.setScreen(this.parent);
     }
 
     @Override

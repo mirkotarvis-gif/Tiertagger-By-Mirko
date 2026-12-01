@@ -21,8 +21,8 @@ import org.slf4j.LoggerFactory;
 
 import java.util.UUID;
 
-import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.argument;
-import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal;
+import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.argument;
+import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal;
 
 public class TierTags implements ClientModInitializer {
     public static final String MOD_ID = "tiertags";
@@ -105,7 +105,7 @@ public class TierTags implements ClientModInitializer {
             Screen screen = pendingScreen;
             if (screen != null) {
                 pendingScreen = null;
-                client.setScreen(screen);
+                client.gui.setScreen(screen);
             }
         });
 

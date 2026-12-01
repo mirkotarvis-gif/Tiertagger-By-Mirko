@@ -1,6 +1,6 @@
 package dev.tiertags.config;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -122,18 +122,18 @@ public class ColorPickerScreen extends Screen {
     }
 
     @Override
-    public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        super.render(graphics, mouseX, mouseY, delta);
+    public void extractRenderState(@NotNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        super.extractRenderState(graphics, mouseX, mouseY, delta);
         int cx = this.width / 2;
-        graphics.drawCenteredString(this.font, this.title, cx, 12, 0xFFFFFFFF);
+        graphics.centeredText(this.font, this.title, cx, 12, 0xFFFFFFFF);
 
         // Big preview: the color as a block, and as text on a dark background
         int x0 = cx - 155;
         graphics.fill(x0 - 1, 39, x0 + 151, 105, 0xFF555555);
         graphics.fill(x0, 40, x0 + 75, 104, 0xFF000000 | rgb);
         graphics.fill(x0 + 75, 40, x0 + 150, 104, 0xFF1A1A1A);
-        graphics.drawCenteredString(this.font, Component.literal(sample).withStyle(s -> s.withColor(rgb)), x0 + 112, 62, 0xFFFFFFFF);
-        graphics.drawCenteredString(this.font, Component.literal(label).withStyle(s -> s.withColor(rgb)), x0 + 112, 76, 0xFFFFFFFF);
+        graphics.centeredText(this.font, Component.literal(sample).withStyle(s -> s.withColor(rgb)), x0 + 112, 62, 0xFFFFFFFF);
+        graphics.centeredText(this.font, Component.literal(label).withStyle(s -> s.withColor(rgb)), x0 + 112, 76, 0xFFFFFFFF);
 
         for (Swatch s : swatches) {
             graphics.fill(s.x() + 3, s.y() + 3, s.x() + s.size() - 3, s.y() + s.size() - 3, 0xFF000000 | s.color());
@@ -143,7 +143,7 @@ public class ColorPickerScreen extends Screen {
     @Override
     public void onClose() {
         TierTagsConfig.save();
-        if (this.minecraft != null) this.minecraft.setScreen(this.parent);
+        if (this.minecraft != null) this.minecraft.gui.setScreen(this.parent);
     }
 
     @Override
