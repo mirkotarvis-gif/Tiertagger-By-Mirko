@@ -30,8 +30,11 @@ jobs:
         if: always()
         continue-on-error: true
         run: |
-          MC=$(find ~/.gradle "$GITHUB_WORKSPACE" -name "minecraft-*26.2*.jar" ! -name "*sources*" 2>/dev/null | head -n 1)
+          set +e
+          find ~/.gradle "$GITHUB_WORKSPACE" -name "minecraft-*26.2*.jar" 2>/dev/null
+          MC=$(find ~/.gradle "$GITHUB_WORKSPACE" -name "minecraft-merged-deobf-26.2.jar" 2>/dev/null | head -n 1)
           FAPI=$(find ~/.gradle -name "fabric-*.jar" ! -name "*sources*" 2>/dev/null | tr '\n' ':')
+          echo "MC=$MC"
           echo "===== Minecraft"; javap -p -cp "$MC" net.minecraft.client.Minecraft | grep -iE "screen|services|isSameThread|execute|getConnection|levelRenderer" 
           echo "===== Player"; javap -p -cp "$MC" net.minecraft.world.entity.player.Player | grep -E "getDisplayName|getScoreboardName|decorateDisplayName|getName\(" 
           echo "===== Entity"; javap -p -cp "$MC" net.minecraft.world.entity.Entity | grep -E "getDisplayName|getVehicle|getUUID|level\(" 
