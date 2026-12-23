@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.tiertags.TierTags;
 import dev.tiertags.config.TierTagsConfig;
+import dev.tiertags.nick.NickManager;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 
@@ -61,6 +62,12 @@ public final class TierCache {
      */
     public static Component decorate(UUID uuid, @Nullable String name, Component original) {
         if (original == null || uuid == null || !TierTagsConfig.get().enabled) return original;
+        // Nicked players show the tiers of the name they're nicked as
+        String nick = NickManager.nickFor(name);
+        if (nick != null) {
+            uuid = NickManager.nickUuid(nick);
+            name = nick;
+        }
         if (!shouldTag(uuid, name)) return original;
         return get(uuid, name).decorate(original);
     }
@@ -121,7 +128,9 @@ public final class TierCache {
     /** Null = still looking it up, empty = no real account (or lookups are disabled). */
     @Nullable
     private static Optional<UUID> resolveCracked(@Nullable String name) {
-        if (!TierTagsConfig.get().crackedLookup || name == null || !VALID_NAME.matcher(name).matches()) {
+        if (name == null || !VALID_NAME.matcher(name).matches()) return Optional.empty();
+        // Nicks always get looked up, so a nick shows the real tiers of that name
+        if (!TierTagsConfig.get().crackedLookup && !NickManager.isNick(name)) {
             return Optional.empty();
         }
         String key = name.toLowerCase(Locale.ROOT);

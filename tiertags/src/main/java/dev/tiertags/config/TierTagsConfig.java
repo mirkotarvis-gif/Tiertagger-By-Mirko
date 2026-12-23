@@ -25,6 +25,29 @@ public final class TierTagsConfig {
         }
     }
 
+    /** Which set of gamemode pictures to use. */
+    public enum IconStyle {
+        MCTIERS("MCTiers", 0), PVPTIERS("PvPTiers", 0xEB00), CLASSIC("Classic", 0xEC00);
+        public final String label;
+        /** First glyph of this style's icons, 0 = the default MCTiers icons. */
+        public final int base;
+
+        IconStyle(String label, int base) {
+            this.label = label;
+            this.base = base;
+        }
+    }
+
+    /** How water gets its color. */
+    public enum WaterTint {
+        BIOME("Biome"), TEXTURE("Texture only"), CUSTOM("Custom");
+        public final String label;
+
+        WaterTint(String label) {
+            this.label = label;
+        }
+    }
+
     public enum Brackets {
         NONE("None", "", ""), SQUARE("[ ]", "[", "]"), ROUND("( )", "(", ")"), ANGLE("< >", "<", ">"), PIPE("| |", "|", "|");
         public final String label, open, close;
@@ -96,12 +119,43 @@ public final class TierTagsConfig {
     /** "" = best gamemode, otherwise only show this gamemode id. */
     public String mode = "";
     public boolean icons = true;
+    public IconStyle iconStyle = IconStyle.MCTIERS;
     public RegionPos region = RegionPos.RIGHT;
     public Brackets brackets = Brackets.NONE;
     public boolean bold = false;
     public boolean showRetired = true;
     /** Prefix tiers with a short source letter, e.g. "M" for MCTiers. */
     public boolean sourceLetter = false;
+    /** Show the logo of the tierlist the tier came from, next to the tier. */
+    public boolean listLogo = false;
+
+    // ---- World ----
+    /** BIOME = vanilla blue per biome, TEXTURE = no tint (a red water pack shows at full brightness), CUSTOM = waterColor. */
+    public WaterTint waterTint = WaterTint.BIOME;
+    public String waterColor = "#FF0000";
+
+    /** The water tint to use instead of the biome's, or -1 to keep the biome's. */
+    public int waterOverride() {
+        return switch (waterTint == null ? WaterTint.BIOME : waterTint) {
+            case BIOME -> -1;
+            case TEXTURE -> 0xFFFFFF;
+            case CUSTOM -> {
+                int c = parseColor(waterColor);
+                yield c < 0 ? 0xFF0000 : c;
+            }
+        };
+    }
+
+    // ---- Nicks ----
+    public boolean nicks = true;
+    /** Swap names in chat messages too. */
+    public boolean nickChat = true;
+    /** Change nicks back to real names in commands and chat you send (/msg, /duel, ...). */
+    public boolean nickCommands = true;
+    /** Nicked players use the nick's skin. */
+    public boolean nickSkins = true;
+    /** Real player name -> the name to show instead. */
+    public Map<String, String> nickNames = new LinkedHashMap<>();
 
     // ---- Colors ----
     public Map<String, String> tierColors = new LinkedHashMap<>(DEFAULT_TIER_COLORS);
@@ -167,8 +221,12 @@ public final class TierTagsConfig {
         DEFAULT_TIER_COLORS.forEach(tierColors::putIfAbsent);
         DEFAULT_REGION_COLORS.forEach(regionColors::putIfAbsent);
         if (mode == null) mode = "";
+        if (nickNames == null) nickNames = new LinkedHashMap<>();
+        if (waterTint == null) waterTint = WaterTint.BIOME;
+        if (waterColor == null || parseColor(waterColor) < 0) waterColor = "#FF0000";
         if (region == null) region = RegionPos.RIGHT;
         if (brackets == null) brackets = Brackets.NONE;
+        if (iconStyle == null) iconStyle = IconStyle.MCTIERS;
         if (bracketColor == null || parseColor(bracketColor) < 0) bracketColor = "#AAAAAA";
         if (tagCount < 1 || tagCount > 2) tagCount = 2;
     }
