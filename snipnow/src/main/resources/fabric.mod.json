@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "snipnow",
+  "version": "${version}",
+  "name": "Snip Now",
+  "description": "An in-game Snipping Tool. Press F6 (changeable in Controls), drag a box over the frozen frame, and it's copied to your clipboard and saved to the screenshots folder. Works in fullscreen, where Win+Shift+S captures an old frame.",
+  "authors": [
+    "mirkotarvis"
+  ],
+  "license": "MIT",
+  "icon": "assets/snipnow/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.snipnow.SnipNow"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.2",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

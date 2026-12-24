@@ -15,7 +15,7 @@ jobs:
           java-version: 21
       - name: Build
         run: |
-          DIR=$(dirname "$(find . -maxdepth 3 -name gradlew | head -n 1)")
+          DIR=snipnow
           echo "Project folder: $DIR"
           cd "$DIR"
           chmod +x gradlew
@@ -25,18 +25,38 @@ jobs:
           # the plain jar is the mod; drop the -sources jar from the release
           rm -f "$GITHUB_WORKSPACE"/out/*-sources.jar
           echo "VERSION=$(grep '^mod_version=' gradle.properties | cut -d= -f2)" >> "$GITHUB_ENV"
+      # TEMPORARY: print the 1.21.11 signatures this mod uses
+      - name: Dump API signatures
+        if: always()
+        continue-on-error: true
+        run: |
+          set +e
+          MC=$(find ~/.gradle "$GITHUB_WORKSPACE/snipnow/.gradle" -name "minecraft-merged*1.21.11*.jar" ! -name "*sources*" 2>/dev/null | head -n 1)
+          ALL=$(find ~/.gradle "$GITHUB_WORKSPACE/snipnow/.gradle" -name "*.jar" ! -name "*sources*" 2>/dev/null | tr '\n' ':')
+          echo "MC=$MC"
+          for c in net.minecraft.client.Screenshot net.minecraft.client.KeyMapping 'net.minecraft.client.KeyMapping$Category' \
+                   com.mojang.blaze3d.platform.NativeImage net.minecraft.client.renderer.texture.DynamicTexture \
+                   net.minecraft.client.renderer.texture.TextureManager net.minecraft.resources.Identifier \
+                   net.minecraft.client.input.MouseButtonEvent net.minecraft.client.input.KeyEvent com.mojang.blaze3d.platform.Window; do
+            echo "===== $c"; javap -cp "$MC:$ALL" "$c" 2>&1 | grep -E "public|protected" | grep -v "lambda" | head -80
+          done
+          echo "===== GuiGraphics blit"; javap -cp "$MC:$ALL" net.minecraft.client.gui.GuiGraphics | grep -E " blit\(| drawString\(| fill\(int"
+          echo "===== Screen input"; javap -cp "$MC:$ALL" net.minecraft.client.gui.screens.Screen | grep -E "mouse|key|renderBackground|removed|render\("
+          echo "===== RenderPipelines"; javap -cp "$MC:$ALL" net.minecraft.client.renderer.RenderPipelines | grep -E "GUI_TEXTURED"
+          echo "===== Minecraft"; javap -cp "$MC:$ALL" net.minecraft.client.Minecraft | grep -E "getMainRenderTarget|gameDirectory|getWindow|getTextureManager|setScreen"
+          echo "===== jna"; echo "$ALL" | tr ':' '\n' | grep -iE "jna|glfw" | head
       - uses: actions/upload-artifact@v4
         with:
-          name: TierTags
+          name: SnipNow
           path: out/*.jar
       # Every build also becomes a release, so there's a direct .jar download link (no login, no zip)
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: build-${{ github.run_number }}
-          name: TierTags ${{ env.VERSION }} (build ${{ github.run_number }}, ${{ github.ref_name }})
+          tag_name: snipnow-build-${{ github.run_number }}
+          name: SnipNow ${{ env.VERSION }} (build ${{ github.run_number }}, ${{ github.ref_name }})
           body: |
-            Fabric mod for Minecraft 1.21.11. Needs Fabric API; Mod Menu optional.
+            Snip Now, Fabric mod for Minecraft 1.21.11. Needs Fabric API.
             Download the .jar below and put it in `.minecraft/mods`.
           target_commitish: ${{ github.sha }}
           prerelease: ${{ github.ref_name != 'main' }}
